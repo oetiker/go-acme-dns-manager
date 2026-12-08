@@ -8,8 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### New
+- Packages for Debian and Ubuntu (`.deb`) and for Fedora, RHEL, Rocky and Alma (`.rpm`), for amd64 and arm64, from the package registry at gitea.oetiker.ch. The README has the install commands.
+- A Homebrew formula: `brew tap oetiker/go-acme-dns-manager https://github.com/oetiker/go-acme-dns-manager`, then `brew install go-acme-dns-manager`. `mise use -g github:oetiker/go-acme-dns-manager` works too.
+- A manual page, `man go-acme-dns-manager`, shipped in the packages and the archives.
 
 ### Changed
+- Release archives are named after the target, for example `go-acme-dns-manager-<version>-x86_64-unknown-linux-musl.tar.gz` instead of `go-acme-dns-manager-<version>-linux-amd64.tar.gz`, and macOS archives are `.tar.gz` instead of `.zip`. Each archive unpacks into a folder `go-acme-dns-manager/` with the binary, the man page, `README.md` and `LICENSE`. Scripts that download by the old names need the new ones.
+- `go-acme-dns-manager -version` on a binary built with `go install` shows the release number instead of `local-version`.
 
 ### Fixed
 
