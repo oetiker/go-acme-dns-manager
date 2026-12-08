@@ -50,7 +50,8 @@ go-acme-dns-manager/
 │       ├── schema.go         # JSON Schema for config validation
 │       └── test_*/           # Comprehensive test suites
 ├── .github/workflows/        # CI/CD pipeline configurations
-├── CHANGES.md                # Changelog for the project
+├── CHANGES.md                # Changelog of released versions
+├── CHANGES.d/                # Changelog fragments of unreleased changes
 ├── ROADMAP.md               # Development roadmap and architecture guide
 ├── Makefile                  # Build and test commands
 └── README.md                 # Project overview and user documentation
@@ -109,9 +110,10 @@ When implementing a new feature or fixing a bug:
 
 All changes must be documented in the following places:
 
-- **CHANGES.md**: Document what was changed, added, or fixed
-  - Use categories: `New`, `Changed`, `Fixed`
-  - Follow the established format of the file
+- **CHANGES.d/**: Add the changelog entry as a new file in `CHANGES.d/new/`, `CHANGES.d/changed/` or `CHANGES.d/fixed/`; never edit `CHANGES.md`
+  - Name the file as [CHANGES.d/README.md](CHANGES.d/README.md) says, for example `CHANGES.d/fixed/20261208-1430-a3f9-domain-trim.md`
+  - The release pull request moves the entries into `CHANGES.md`
+  - A pull request without a user-visible change carries the `no-changelog` label instead
 - **README.md**: Update if the change affects user-facing features or configuration
 - **Code comments**: Document complex logic or non-obvious behavior
 
@@ -547,7 +549,7 @@ Follow the established error handling patterns in this codebase:
 
 2. **Schema Evolution**:
    - Maintain backward compatibility when updating configuration schema
-   - Document configuration changes in CHANGES.md
+   - Document configuration changes in a changelog fragment under `CHANGES.d/`
    - Use optional fields with sensible defaults for new features
 
 #### Logging Standards
@@ -629,22 +631,19 @@ For certificate operations:
 
 The project uses GitHub Actions for CI/CD:
 
-- **Automated tests** run on every push and pull request
-  - Unit tests run on every push
-  - Integration tests run on every push
-- **Linting** ensures code quality
-- **Build verification** checks for compilation errors
-- Tests are also run as part of the release process
+- `ci.yml` runs on every push and pull request: `go vet`, the unit tests and golangci-lint (the repo-infra piece `ri-ci-go`), the integration tests and the 50 % coverage gate (`ci-local.yml`), and the man page check (`ri-ci-man`)
+- `changelog.yml` requires a changelog fragment on every pull request without the `no-changelog` label
+- The required check `ci-passed` sums up `ci.yml`
+- The release runs `ci.yml` again on the release branch
 
 ## Release Process
 
 When preparing a release:
 
-1. Ensure all changes are documented in CHANGES.md
-2. Make sure the main branch is up to date.
-3. Run the build and release workflow and pick the release level.
+1. Make sure every change since the last release has its fragment under `CHANGES.d/`.
+2. Run the workflow **Create release PR** in GitHub Actions and pick the release level.
 
-The release workflow will update the version and tag the code and create a release on github.
+It moves the fragments into `CHANGES.md`, writes the version into `cmd/go-acme-dns-manager/main.go`, builds the archives, packages and Homebrew bottle, runs the tests and opens the release pull request. Merging that pull request tags the release, publishes it on GitHub and uploads the packages to gitea.oetiker.ch.
 
 ## Future Architectural Improvements
 

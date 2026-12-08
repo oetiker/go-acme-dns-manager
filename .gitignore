@@ -1,6 +1,10 @@
 data
 .lego
-build
+# build/ holds the binaries of `make build`; the man page tooling from repo-infra lives there too
+build/*
+!build/man.mk
+!build/man-deflist.lua
 *~
 *.bak
 coverage.*
+man/
