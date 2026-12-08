@@ -31,6 +31,11 @@ jobs:
         with:
           go-version-file: go.mod
 
+      # TestMockBinaryDomainChange runs build/go-acme-dns-manager-mock and
+      # fails when it is missing, as it was on the first run of this job.
+      - name: Build the mock binary
+        run: make build-mock
+
       - name: Integration tests
         run: RUN_INTEGRATION_TESTS=1 go test -tags testutils ./...
 
