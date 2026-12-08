@@ -32,7 +32,7 @@ help:
 	@echo "  install          - Install the application to GOPATH/bin"
 	@echo "  lint             - Run the linter"
 	@echo "  all              - Run clean, lint, test, and build"
-	@echo "  release          - Build for all supported platforms (requires goreleaser)"
+	@echo "  man              - Build the man page man/$(MAN_NAME).1 from docs/manual.md"
 
 # Build the binary
 build:
@@ -90,7 +90,8 @@ lint:
 clean:
 	@echo "Cleaning..."
 	$(GOCLEAN)
-	rm -rf $(BUILD_DIR)
+	rm -f $(BUILD_DIR)/$(BINARY_NAME) $(BUILD_DIR)/$(MOCK_BINARY_NAME)
+	rm -rf man
 
 # Install the application
 install:
@@ -101,7 +102,6 @@ install:
 # Run all tasks
 all: clean lint test build
 
-# Build for all supported platforms (requires goreleaser)
-release:
-	@echo "Building release versions..."
-	goreleaser build --snapshot --rm-dist
+# The man page: docs/manual.md converted by pandoc into man/
+MAN_NAME = go-acme-dns-manager
+include build/man.mk

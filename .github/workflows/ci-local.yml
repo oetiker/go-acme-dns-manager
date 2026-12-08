@@ -1,0 +1,45 @@
+name: CI (local)
+
+# The checks of this repository that ri-ci-go does not run: the integration
+# tests, which need the testutils build tag and RUN_INTEGRATION_TESTS=1, and
+# the coverage gate. Called from ci.yml.
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: The commit to test; empty takes the commit that triggered the run.
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    name: Integration tests and coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MIN_COVERAGE: '50.0'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Integration tests
+        run: RUN_INTEGRATION_TESTS=1 go test -tags testutils ./...
+
+      - name: Coverage gate
+        run: |
+          go test -coverprofile=coverage.out -covermode=atomic ./...
+          COVERAGE=$(go tool cover -func=coverage.out | awk '/^total:/ {sub("%", "", $3); print $3}')
+          echo "Coverage: ${COVERAGE}% (minimum ${MIN_COVERAGE}%)" | tee -a "$GITHUB_STEP_SUMMARY"
+          if awk -v c="$COVERAGE" -v m="$MIN_COVERAGE" 'BEGIN { exit !(c < m) }'; then
+            echo "::error title=Coverage::Coverage ${COVERAGE}% is below ${MIN_COVERAGE}%"
+            exit 1
+          fi

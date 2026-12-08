@@ -11,7 +11,7 @@ import (
 )
 
 // Version information (this will be replaced during build)
-var version = "local-version"
+var version = "0.9.2"
 
 // main demonstrates the new, clean application structure with context support
 // This replaces the 537-line monolithic main() function with focused, testable components
