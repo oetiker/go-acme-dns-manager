@@ -35,5 +35,8 @@
     "rpm": {
       "group": ""
     }
+  },
+  "exceptions": {
+    "demo": "a run needs live ACME and acme-dns servers and a DNS change between two runs; no recording yet"
   }
 }
