@@ -87,6 +87,101 @@ auto_domains:
 	}
 }
 
+func TestLoadConfigDomainNormalization(t *testing.T) {
+	tests := []struct {
+		name        string
+		domainsYAML string
+		wantDomains []string
+		wantErr     bool
+		errContains string
+	}{
+		{
+			name:        "unquoted domains",
+			domainsYAML: "        - example.com\n        - www.example.com",
+			wantDomains: []string{"example.com", "www.example.com"},
+		},
+		{
+			name:        "quoted domains identical to unquoted",
+			domainsYAML: `        - "example.com"` + "\n" + `        - "www.example.com"`,
+			wantDomains: []string{"example.com", "www.example.com"},
+		},
+		{
+			name:        "domains with leading/trailing whitespace get trimmed",
+			domainsYAML: `        - " example.com "` + "\n" + `        - "www.example.com "`,
+			wantDomains: []string{"example.com", "www.example.com"},
+		},
+		{
+			name:        "empty domain after trim rejected",
+			domainsYAML: `        - " "`,
+			wantErr:     true,
+			errContains: "empty domain",
+		},
+		{
+			name:        "invalid domain rejected",
+			domainsYAML: `        - "not a valid domain!"`,
+			wantErr:     true,
+			errContains: "does not conform to DNS name standards",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tempDir, err := os.MkdirTemp("", "acmedns-test")
+			if err != nil {
+				t.Fatalf("Failed to create temp dir: %v", err)
+			}
+			defer func() {
+				if err := os.RemoveAll(tempDir); err != nil {
+					t.Logf("Warning: Failed to remove temporary directory: %v", err)
+				}
+			}()
+
+			configContent := []byte(`
+email: "test@example.com"
+acme_server: "https://acme-staging-v02.api.letsencrypt.org/directory"
+acme_dns_server: "https://acme-dns.example.com"
+auto_domains:
+  grace_days: 30
+  certs:
+    test-cert:
+      domains:
+` + tt.domainsYAML + "\n")
+
+			configPath := filepath.Join(tempDir, "config.yaml")
+			if err := os.WriteFile(configPath, configContent, PrivateKeyPermissions); err != nil {
+				t.Fatalf("Failed to write test config: %v", err)
+			}
+
+			cfg, err := LoadConfig(configPath)
+			if tt.wantErr {
+				if err == nil {
+					t.Fatal("Expected error but got nil")
+				}
+				if tt.errContains != "" && !bytes.Contains([]byte(err.Error()), []byte(tt.errContains)) {
+					t.Errorf("Expected error containing %q, got %q", tt.errContains, err.Error())
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("LoadConfig failed: %v", err)
+			}
+
+			cert, ok := cfg.AutoDomains.Certs["test-cert"]
+			if !ok {
+				t.Fatal("Expected to find test-cert")
+			}
+			if len(cert.Domains) != len(tt.wantDomains) {
+				t.Fatalf("Expected %d domains, got %d: %v", len(tt.wantDomains), len(cert.Domains), cert.Domains)
+			}
+			for i, want := range tt.wantDomains {
+				if cert.Domains[i] != want {
+					t.Errorf("Domain[%d]: want %q, got %q", i, want, cert.Domains[i])
+				}
+			}
+		})
+	}
+}
+
 func TestGenerateDefaultConfig(t *testing.T) {
 	var buf bytes.Buffer
 	err := GenerateDefaultConfig(&buf)

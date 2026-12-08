@@ -6,6 +6,7 @@ import (
 	"io" // Added for io.Writer
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -93,6 +94,25 @@ func LoadConfig(path string) (*Config, error) {
 		if cfg.AutoDomains.GraceDays <= 0 {
 			cfg.AutoDomains.GraceDays = DefaultGraceDays
 			DefaultLogger.Warnf("Warning: auto_domains.grace_days not set or invalid in config, defaulting to %d days.", DefaultGraceDays)
+		}
+
+		// Normalize and validate domain strings from config
+		// This matches the trimming/validation that ParseCertArg does for CLI domains,
+		// protecting against invisible characters or whitespace in YAML strings
+		for certName, certDef := range cfg.AutoDomains.Certs {
+			for i, domain := range certDef.Domains {
+				trimmed := strings.TrimSpace(domain)
+				if trimmed != domain {
+					DefaultLogger.Warnf("Domain %q in certificate %q had leading/trailing whitespace, trimmed to %q", domain, certName, trimmed)
+				}
+				if trimmed == "" {
+					return nil, fmt.Errorf("config error: empty domain in certificate %q", certName)
+				}
+				if !IsValidDNSName(trimmed) {
+					return nil, fmt.Errorf("config error: invalid domain name %q in certificate %q: does not conform to DNS name standards", trimmed, certName)
+				}
+				certDef.Domains[i] = trimmed
+			}
 		}
 
 		// Just provide a warning if certs map is empty
