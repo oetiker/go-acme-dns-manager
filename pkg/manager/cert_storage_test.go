@@ -7,13 +7,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-acme/lego/v4/certificate"
+	"github.com/go-acme/lego/v5/certificate"
 )
 
 // Test helper to create a complete certificate resource
 func createCompleteCertificateResource() *certificate.Resource {
 	return &certificate.Resource{
-		Domain:            "example.com",
+		ID:                "example.com",
 		CertURL:           "https://acme-v02.api.letsencrypt.org/acme/cert/123456",
 		CertStableURL:     "https://acme-v02.api.letsencrypt.org/acme/cert/123456",
 		PrivateKey:        []byte("-----BEGIN PRIVATE KEY-----\nTEST_FAKE_PRIVATE_KEY_FOR_UNIT_TESTING_ONLY_NOT_REAL\n-----END PRIVATE KEY-----"),
@@ -90,12 +90,12 @@ func TestSaveCertificates_Success(t *testing.T) {
 	if err != nil {
 		t.Errorf("Failed to read JSON metadata file: %v", err)
 	} else {
-		var savedResource certificate.Resource
+		var savedResource storedCertMeta
 		if err := json.Unmarshal(jsonContent, &savedResource); err != nil {
 			t.Errorf("Failed to parse JSON metadata: %v", err)
 		} else {
-			if savedResource.Domain != testCert.Domain {
-				t.Errorf("Domain mismatch in JSON: expected %s, got %s", testCert.Domain, savedResource.Domain)
+			if savedResource.Domain != testCert.ID {
+				t.Errorf("Domain mismatch in JSON: expected %s, got %s", testCert.ID, savedResource.Domain)
 			}
 			if savedResource.CertURL != testCert.CertURL {
 				t.Errorf("CertURL mismatch in JSON: expected %s, got %s", testCert.CertURL, savedResource.CertURL)
@@ -112,7 +112,7 @@ func TestSaveCertificates_EmptyDomain(t *testing.T) {
 
 	certName := "test-cert-no-domain"
 	testCert := createCompleteCertificateResource()
-	testCert.Domain = "" // Empty domain to test the warning path
+	testCert.ID = "" // Empty domain to test the warning path
 
 	// Test saving certificates with empty domain
 	err := saveCertificates(cfg, certName, testCert)
@@ -127,7 +127,7 @@ func TestSaveCertificates_EmptyDomain(t *testing.T) {
 		t.Fatalf("Failed to read JSON metadata: %v", err)
 	}
 
-	var savedResource certificate.Resource
+	var savedResource storedCertMeta
 	if err := json.Unmarshal(jsonContent, &savedResource); err != nil {
 		t.Fatalf("Failed to parse JSON metadata: %v", err)
 	}
@@ -248,8 +248,8 @@ func TestLoadCertificateResource_Comprehensive(t *testing.T) {
 	}
 
 	// Verify all fields match
-	if loadedCert.Domain != originalCert.Domain {
-		t.Errorf("Domain mismatch: expected %s, got %s", originalCert.Domain, loadedCert.Domain)
+	if loadedCert.ID != originalCert.ID {
+		t.Errorf("Domain mismatch: expected %s, got %s", originalCert.ID, loadedCert.ID)
 	}
 
 	if loadedCert.CertURL != originalCert.CertURL {

@@ -6,8 +6,18 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/go-acme/lego/v4/certificate"
+	"github.com/go-acme/lego/v5/certcrypto"
+	"github.com/go-acme/lego/v5/certificate"
 )
+
+// storedCertMeta is the on-disk shape of <certName>.json. It is the JSON form
+// of lego v4's certificate.Resource and stays fixed, so metadata written by
+// older releases loads unchanged and older releases can still read it.
+type storedCertMeta struct {
+	Domain        string `json:"domain"`
+	CertURL       string `json:"certUrl"`
+	CertStableURL string `json:"certStableUrl"`
+}
 
 // saveCertificates saves the obtained certificate files using the certName.
 func saveCertificates(cfg *Config, certName string, resource *certificate.Resource) error {
@@ -22,11 +32,14 @@ func saveCertificates(cfg *Config, certName string, resource *certificate.Resour
 	issuerFile := filepath.Join(certsDir, certName+".issuer.crt")
 	jsonFile := filepath.Join(certsDir, certName+".json")
 
-	// Ensure resource.Domain is set correctly, use certName if primary domain isn't obvious
-	// Lego usually sets resource.Domain to the first domain in the request.
-	if resource.Domain == "" {
-		DefaultLogger.Warnf("Warning: certificate.Resource.Domain is empty, using certName '%s' for metadata.", certName)
-		resource.Domain = certName // Or maybe the first domain from the request? Let's stick to certName for consistency.
+	// The metadata names the main domain; lego v5 calls it the resource ID.
+	mainDomain := resource.ID
+	if mainDomain == "" && len(resource.Domains) > 0 {
+		mainDomain = resource.Domains[0]
+	}
+	if mainDomain == "" {
+		DefaultLogger.Warnf("Warning: certificate has no main domain, using certName '%s' for metadata.", certName)
+		mainDomain = certName
 	}
 
 	err := os.WriteFile(certFile, resource.Certificate, CertificatePermissions)
@@ -53,7 +66,8 @@ func saveCertificates(cfg *Config, certName string, resource *certificate.Resour
 	}
 
 	// Save metadata
-	jsonBytes, err := json.MarshalIndent(resource, "", "  ")
+	meta := storedCertMeta{Domain: mainDomain, CertURL: resource.CertURL, CertStableURL: resource.CertStableURL}
+	jsonBytes, err := json.MarshalIndent(meta, "", "  ")
 	if err != nil {
 		// Use certName in the error message
 		return fmt.Errorf("marshalling certificate metadata for %s: %w", certName, err)
@@ -86,10 +100,15 @@ func LoadCertificateResource(cfg *Config, certName string) (*certificate.Resourc
 		return nil, fmt.Errorf("reading certificate metadata file %s: %w", jsonFile, err)
 	}
 
-	var resource certificate.Resource
-	err = json.Unmarshal(data, &resource)
+	var meta storedCertMeta
+	err = json.Unmarshal(data, &meta)
 	if err != nil {
 		return nil, fmt.Errorf("parsing certificate metadata file %s: %w", jsonFile, err)
+	}
+	resource := certificate.Resource{
+		ID:            meta.Domain,
+		CertURL:       meta.CertURL,
+		CertStableURL: meta.CertStableURL,
 	}
 
 	// We also need to load the private key associated with the certificate
@@ -109,6 +128,11 @@ func LoadCertificateResource(cfg *Config, certName string) (*certificate.Resourc
 		return nil, fmt.Errorf("reading certificate file %s: %w", certFile, err)
 	}
 	resource.Certificate = certBytes
+
+	// The domain list comes from the certificate itself.
+	if certs, parseErr := certcrypto.ParsePEMBundle(certBytes); parseErr == nil && len(certs) > 0 {
+		resource.Domains = certcrypto.ExtractDomains(certs[0])
+	}
 
 	return &resource, nil
 }

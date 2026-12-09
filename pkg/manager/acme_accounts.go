@@ -11,24 +11,33 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/go-acme/lego/v4/certcrypto"
-	"github.com/go-acme/lego/v4/registration"
+	"github.com/go-acme/lego/v5/acme"
+	"github.com/go-acme/lego/v5/certcrypto"
 )
 
 // Simple ACME User struct implementing registration.User
 type MyUser struct {
 	Email        string
-	Registration *registration.Resource
-	key          crypto.PrivateKey
+	Registration *acme.ExtendedAccount
+	key          crypto.Signer
+}
+
+// storedRegistration is the on-disk shape of account.json. It is the JSON
+// form of lego v4's registration.Resource and stays fixed, so account files
+// written by older releases load unchanged and older releases can still read
+// what this one writes. lego v5 keeps the same data as acme.ExtendedAccount.
+type storedRegistration struct {
+	Body acme.Account `json:"body"`
+	URI  string       `json:"uri,omitempty"`
 }
 
 func (u *MyUser) GetEmail() string {
 	return u.Email
 }
-func (u *MyUser) GetRegistration() *registration.Resource {
+func (u *MyUser) GetRegistration() *acme.ExtendedAccount {
 	return u.Registration
 }
-func (u *MyUser) GetPrivateKey() crypto.PrivateKey {
+func (u *MyUser) GetPrivateKey() crypto.Signer {
 	return u.key
 }
 
@@ -63,7 +72,7 @@ func createOrLoadUser(cfg *Config) (*MyUser, error) {
 	}
 	keyFilePath := filepath.Join(keysDir, cfg.Email+".key")
 
-	var privateKey crypto.PrivateKey
+	var privateKey crypto.Signer
 
 	// Check if key file exists (in the new location first, then fall back to old location)
 	if _, err := os.Stat(keyFilePath); os.IsNotExist(err) {
@@ -113,9 +122,13 @@ func createOrLoadUser(cfg *Config) (*MyUser, error) {
 		if readErr != nil {
 			return nil, fmt.Errorf("reading account file %s: %w", accountFilePath, readErr)
 		}
-		jsonErr := json.Unmarshal(accountBytes, &user.Registration)
+		var stored *storedRegistration
+		jsonErr := json.Unmarshal(accountBytes, &stored)
 		if jsonErr != nil {
 			return nil, fmt.Errorf("parsing account file %s: %w", accountFilePath, jsonErr)
+		}
+		if stored != nil {
+			user.Registration = &acme.ExtendedAccount{Account: stored.Body, Location: stored.URI}
 		}
 	} else if !os.IsNotExist(statErr) {
 		return nil, fmt.Errorf("checking account file %s: %w", accountFilePath, statErr)
@@ -149,7 +162,8 @@ func saveUser(cfg *Config, user *MyUser) error {
 	// Set path for account file using Lego's exact naming convention
 	accountFilePath := filepath.Join(serverDir, "account.json")
 
-	regBytes, err := json.MarshalIndent(user.Registration, "", "  ")
+	stored := storedRegistration{Body: user.Registration.Account, URI: user.Registration.Location}
+	regBytes, err := json.MarshalIndent(stored, "", "  ")
 	if err != nil {
 		return fmt.Errorf("marshalling registration resource: %w", err)
 	}

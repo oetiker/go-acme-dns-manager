@@ -199,8 +199,8 @@ func TestRenewalWithDomainChanges(t *testing.T) {
 			}
 
 			// Verify the loaded certificate has the first domain
-			if loadedCert.Domain != tt.existingDomains[0] {
-				t.Errorf("Loaded certificate domain: got %s, expected %s", loadedCert.Domain, tt.existingDomains[0])
+			if loadedCert.ID != tt.existingDomains[0] {
+				t.Errorf("Loaded certificate domain: got %s, expected %s", loadedCert.ID, tt.existingDomains[0])
 			}
 
 			t.Logf("Test passed: %s", tt.name)
