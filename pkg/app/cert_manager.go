@@ -25,7 +25,7 @@ type CertificateManager struct {
 	accountStore interface{}
 	legoRunner   LegoRunnerFunc
 	dnsResolver  manager.DNSResolver // Optional DNS resolver for testing
-	testMode     bool                 // Skip batch pre-check in test mode
+	testMode     bool                // Skip batch pre-check in test mode
 }
 
 // NewCertificateManager creates a new certificate manager
@@ -137,6 +137,7 @@ func (cm *CertificateManager) parseAutoRequests() []CertRequest {
 			KeyType: certDef.KeyType,
 		})
 
+		cm.logger.Debugf("Certificate %s domains: %q", name, certDef.Domains)
 		if certDef.KeyType != "" {
 			cm.logger.Debugf("Certificate %s will use key type: %s", name, certDef.KeyType)
 		}
