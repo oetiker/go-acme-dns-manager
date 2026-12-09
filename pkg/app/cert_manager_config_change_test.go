@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
@@ -24,15 +25,33 @@ type testConfigLogger struct {
 	errorMessages []string
 }
 
-func (m *testConfigLogger) Debug(msg string, args ...interface{})             { m.debugMessages = append(m.debugMessages, fmt.Sprintf(msg, args...)) }
-func (m *testConfigLogger) Info(msg string, args ...interface{})              { m.infoMessages = append(m.infoMessages, fmt.Sprintf(msg, args...)) }
-func (m *testConfigLogger) Warn(msg string, args ...interface{})              { m.warnMessages = append(m.warnMessages, fmt.Sprintf(msg, args...)) }
-func (m *testConfigLogger) Error(msg string, args ...interface{})             { m.errorMessages = append(m.errorMessages, fmt.Sprintf(msg, args...)) }
-func (m *testConfigLogger) Debugf(format string, args ...interface{})         { m.debugMessages = append(m.debugMessages, fmt.Sprintf(format, args...)) }
-func (m *testConfigLogger) Infof(format string, args ...interface{})          { m.infoMessages = append(m.infoMessages, fmt.Sprintf(format, args...)) }
-func (m *testConfigLogger) Warnf(format string, args ...interface{})          { m.warnMessages = append(m.warnMessages, fmt.Sprintf(format, args...)) }
-func (m *testConfigLogger) Errorf(format string, args ...interface{})         { m.errorMessages = append(m.errorMessages, fmt.Sprintf(format, args...)) }
-func (m *testConfigLogger) Importantf(format string, args ...interface{})     { m.infoMessages = append(m.infoMessages, fmt.Sprintf(format, args...)) }
+func (m *testConfigLogger) Debug(msg string, args ...interface{}) {
+	m.debugMessages = append(m.debugMessages, fmt.Sprintf(msg, args...))
+}
+func (m *testConfigLogger) Info(msg string, args ...interface{}) {
+	m.infoMessages = append(m.infoMessages, fmt.Sprintf(msg, args...))
+}
+func (m *testConfigLogger) Warn(msg string, args ...interface{}) {
+	m.warnMessages = append(m.warnMessages, fmt.Sprintf(msg, args...))
+}
+func (m *testConfigLogger) Error(msg string, args ...interface{}) {
+	m.errorMessages = append(m.errorMessages, fmt.Sprintf(msg, args...))
+}
+func (m *testConfigLogger) Debugf(format string, args ...interface{}) {
+	m.debugMessages = append(m.debugMessages, fmt.Sprintf(format, args...))
+}
+func (m *testConfigLogger) Infof(format string, args ...interface{}) {
+	m.infoMessages = append(m.infoMessages, fmt.Sprintf(format, args...))
+}
+func (m *testConfigLogger) Warnf(format string, args ...interface{}) {
+	m.warnMessages = append(m.warnMessages, fmt.Sprintf(format, args...))
+}
+func (m *testConfigLogger) Errorf(format string, args ...interface{}) {
+	m.errorMessages = append(m.errorMessages, fmt.Sprintf(format, args...))
+}
+func (m *testConfigLogger) Importantf(format string, args ...interface{}) {
+	m.infoMessages = append(m.infoMessages, fmt.Sprintf(format, args...))
+}
 
 // TestCertificateConfigChange tests that certificates are renewed when config changes
 // to request additional domains, even if the certificate hasn't expired yet
@@ -111,7 +130,7 @@ func TestCertificateConfigChange(t *testing.T) {
 }
 
 // mockConfigChangeLegoRunner is a mock implementation for testing config changes
-func mockConfigChangeLegoRunner(cfg *manager.Config, store interface{}, action string, certName string, domains []string, keyType string) error {
+func mockConfigChangeLegoRunner(_ context.Context, cfg *manager.Config, store interface{}, action string, certName string, domains []string, keyType string) error {
 	// Mock successful renewal
 	return nil
 }
@@ -171,12 +190,12 @@ func createValidCertificate(certPath string, domains []string, daysUntilExpiry i
 func TestCertificateConfigChangeScenarios(t *testing.T) {
 	testCases := []struct {
 		name             string
-		certDomains      []string      // Domains in existing certificate
-		requestedDomains []string      // Domains requested in config
-		daysUntilExpiry  int           // How many days until cert expires
-		renewalDays      int           // Renewal threshold in days
-		expectedAction   string        // Expected action: "renew" or "skip"
-		expectedReason   string        // Why this action was taken
+		certDomains      []string // Domains in existing certificate
+		requestedDomains []string // Domains requested in config
+		daysUntilExpiry  int      // How many days until cert expires
+		renewalDays      int      // Renewal threshold in days
+		expectedAction   string   // Expected action: "renew" or "skip"
+		expectedReason   string   // Why this action was taken
 	}{
 		{
 			name:             "Config adds new domain - should renew",

@@ -13,7 +13,7 @@ import (
 )
 
 // LegoRunnerFunc is a function type that matches the signature of manager.RunLegoWithStore
-type LegoRunnerFunc func(cfg *manager.Config, store interface{}, action string, certName string, domains []string, keyType string) error
+type LegoRunnerFunc func(ctx context.Context, cfg *manager.Config, store interface{}, action string, certName string, domains []string, keyType string) error
 
 // DefaultLegoRunner is the default implementation that calls the real ACME server
 var DefaultLegoRunner LegoRunnerFunc = manager.RunLegoWithStore
@@ -307,7 +307,7 @@ func (cm *CertificateManager) initCertificate(ctx context.Context, req CertReque
 	}
 
 	// Call the manager's RunLego function to obtain the certificate
-	err := cm.legoRunner(cm.config, cm.accountStore, "init", req.Name, req.Domains, req.KeyType)
+	err := cm.legoRunner(ctx, cm.config, cm.accountStore, "init", req.Name, req.Domains, req.KeyType)
 	if err != nil {
 		// Check if this is just DNS setup needed (not really an error)
 		if errors.Is(err, manager.ErrDNSSetupNeeded) {
@@ -331,7 +331,7 @@ func (cm *CertificateManager) renewCertificate(ctx context.Context, req CertRequ
 	}
 
 	// Call the manager's RunLego function to renew the certificate
-	err := cm.legoRunner(cm.config, cm.accountStore, "renew", req.Name, req.Domains, req.KeyType)
+	err := cm.legoRunner(ctx, cm.config, cm.accountStore, "renew", req.Name, req.Domains, req.KeyType)
 	if err != nil {
 		// Check if this is just DNS setup needed (can happen if new domains were added)
 		if errors.Is(err, manager.ErrDNSSetupNeeded) {
