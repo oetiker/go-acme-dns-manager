@@ -13,13 +13,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/go-acme/lego/v4/certcrypto"
-	"github.com/go-acme/lego/v4/certificate"
-	"github.com/go-acme/lego/v4/challenge"
-	"github.com/go-acme/lego/v4/challenge/dns01"
-	"github.com/go-acme/lego/v4/lego"
-	"github.com/go-acme/lego/v4/providers/dns/acmedns"
-	"github.com/go-acme/lego/v4/registration"
+	"github.com/go-acme/lego/v5/certcrypto"
+	"github.com/go-acme/lego/v5/certificate"
+	"github.com/go-acme/lego/v5/challenge"
+	"github.com/go-acme/lego/v5/challenge/dns01"
+	"github.com/go-acme/lego/v5/lego"
+	"github.com/go-acme/lego/v5/providers/dns/acmedns"
+	"github.com/go-acme/lego/v5/registration"
 )
 
 // ErrDNSSetupNeeded is returned when DNS configuration is required.
@@ -293,6 +293,10 @@ func RunLego(cfg *Config, store *accountStore, action string, certName string, d
 
 	DefaultLogger.Info("Initializing Lego client...")
 
+	// lego v5 takes a context on every network call. RunLego has none to
+	// pass on yet, so the lego calls run under a background context.
+	ctx := context.Background()
+
 	user, userErr := createOrLoadUser(cfg)
 	if userErr != nil {
 		return fmt.Errorf("failed to create/load ACME user: %w", userErr)
@@ -329,7 +333,6 @@ func RunLego(cfg *Config, store *accountStore, action string, certName string, d
 		legoKeyType = certcrypto.RSA2048
 	}
 
-	legoConfig.Certificate.KeyType = legoKeyType
 	// Use timeouts from config
 	legoConfig.Certificate.Timeout = cfg.ChallengeTimeout
 	if legoConfig.HTTPClient == nil {
@@ -385,9 +388,14 @@ func RunLego(cfg *Config, store *accountStore, action string, certName string, d
 		DefaultLogger.Infof("Configuring DNS-01 challenge with custom nameservers: %v", nameservers)
 
 		// Set DNS01 provider with custom recursive nameservers
+		// lego v5 takes the recursive nameservers from the DNS-01 client,
+		// not from a challenge option.
+		dnsOpts := dns01.NewOptions()
+		dnsOpts.RecursiveNameservers = nameservers
+		dns01.SetDefaultClient(dns01.NewClient(dnsOpts))
+
 		dnsErr = client.Challenge.SetDNS01Provider(
 			provider,
-			dns01.AddRecursiveNameservers(nameservers),
 			dns01.DisableAuthoritativeNssPropagationRequirement(),
 		)
 	} else {
@@ -402,7 +410,7 @@ func RunLego(cfg *Config, store *accountStore, action string, certName string, d
 	// Register the user if needed
 	if user.Registration == nil {
 		DefaultLogger.Info("No existing ACME registration found. Registering...")
-		reg, err := client.Registration.Register(registration.RegisterOptions{TermsOfServiceAgreed: true})
+		reg, err := client.Registration.Register(ctx, registration.RegisterOptions{TermsOfServiceAgreed: true})
 		if err != nil {
 			return fmt.Errorf("ACME registration failed: %w", err)
 		}
@@ -423,10 +431,12 @@ func RunLego(cfg *Config, store *accountStore, action string, certName string, d
 
 		// ACME-DNS setup was already verified in PreCheckAcmeDNS, so we can proceed directly
 		request := certificate.ObtainRequest{
-			Domains: domainsToProcess, // Use domainsToProcess
-			Bundle:  true,             // Get certificate chain
+			Domains:          domainsToProcess,
+			Bundle:           true, // Get certificate chain
+			KeyType:          legoKeyType,
+			EnableCommonName: true, // lego v4 always set the common name
 		}
-		certificates, err := client.Certificate.Obtain(request)
+		certificates, err := client.Certificate.Obtain(ctx, request)
 		if err != nil {
 			return fmt.Errorf("failed to obtain certificate: %w", err)
 		}
@@ -524,11 +534,13 @@ func RunLego(cfg *Config, store *accountStore, action string, certName string, d
 
 			// ACME-DNS was already checked above for all domains
 			request := certificate.ObtainRequest{
-				Domains: domainsToProcess,
-				Bundle:  true,
+				Domains:          domainsToProcess,
+				Bundle:           true,
+				KeyType:          legoKeyType,
+				EnableCommonName: true,
 			}
 
-			newCertificates, err := client.Certificate.Obtain(request)
+			newCertificates, err := client.Certificate.Obtain(ctx, request)
 			if err != nil {
 				return fmt.Errorf("failed to obtain new certificate with updated domains: %w", err)
 			}
@@ -542,10 +554,12 @@ func RunLego(cfg *Config, store *accountStore, action string, certName string, d
 			DefaultLogger.Info("Domain list unchanged, performing standard certificate renewal")
 
 			renewOptions := certificate.RenewOptions{
-				Bundle: true,
+				Bundle:           true,
+				KeyType:          legoKeyType,
+				EnableCommonName: true,
 			}
 
-			newCertificates, err := client.Certificate.RenewWithOptions(*existingCert, &renewOptions)
+			newCertificates, err := client.Certificate.Renew(ctx, *existingCert, &renewOptions)
 			if err != nil {
 				return fmt.Errorf("failed to renew certificate: %w", err)
 			}

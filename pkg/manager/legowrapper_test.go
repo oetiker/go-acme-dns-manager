@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-acme/lego/v4/certificate"
+	"github.com/go-acme/lego/v5/certificate"
 )
 
 // TestRunLego_ValidationErrors tests input validation
@@ -175,7 +175,7 @@ func TestRunLego_RenewalWithoutCertificate(t *testing.T) {
 // Mock certificate resource for testing
 func createTestCertificateResource() *certificate.Resource {
 	return &certificate.Resource{
-		Domain:            "example.com",
+		ID:                "example.com",
 		CertURL:           "https://acme-v02.api.letsencrypt.org/acme/cert/123",
 		CertStableURL:     "https://acme-v02.api.letsencrypt.org/acme/cert/123",
 		PrivateKey:        []byte("-----BEGIN PRIVATE KEY-----\ntest-private-key\n-----END PRIVATE KEY-----"),
@@ -211,8 +211,8 @@ func TestLoadCertificateResource_Success(t *testing.T) {
 		t.Fatalf("Failed to load certificate: %v", err)
 	}
 
-	if loadedCert.Domain != testCert.Domain {
-		t.Errorf("Domain mismatch: expected %s, got %s", testCert.Domain, loadedCert.Domain)
+	if loadedCert.ID != testCert.ID {
+		t.Errorf("Domain mismatch: expected %s, got %s", testCert.ID, loadedCert.ID)
 	}
 
 	if string(loadedCert.Certificate) != string(testCert.Certificate) {
