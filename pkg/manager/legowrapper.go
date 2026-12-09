@@ -388,7 +388,7 @@ func RunLego(cfg *Config, store *accountStore, action string, certName string, d
 		dnsErr = client.Challenge.SetDNS01Provider(
 			provider,
 			dns01.AddRecursiveNameservers(nameservers),
-			dns01.DisableCompletePropagationRequirement(),
+			dns01.DisableAuthoritativeNssPropagationRequirement(),
 		)
 	} else {
 		// Default case - use the provider as is
@@ -545,7 +545,7 @@ func RunLego(cfg *Config, store *accountStore, action string, certName string, d
 				Bundle: true,
 			}
 
-			newCertificates, err := client.Certificate.Renew(*existingCert, renewOptions.Bundle, renewOptions.MustStaple, renewOptions.PreferredChain)
+			newCertificates, err := client.Certificate.RenewWithOptions(*existingCert, &renewOptions)
 			if err != nil {
 				return fmt.Errorf("failed to renew certificate: %w", err)
 			}
