@@ -137,7 +137,7 @@ email: "your-email@example.com" # <-- EDIT THIS
 # Let's Encrypt ACME server URL
 # Production: https://acme-v02.api.letsencrypt.org/directory
 # Staging: https://acme-staging-v02.api.letsencrypt.org/directory
-acme_server: "https://acme-staging-v02.api.letsencrypt.org/directory" # <-- Use production URL when ready (Renamed from lego_server)
+acme_server: "https://acme-staging-v02.api.letsencrypt.org/directory" # <-- Use production URL when ready
 
 # Key type for the certificate (e.g., rsa2048, rsa4096, ec256, ec384)
 key_type: "ec256"
@@ -152,7 +152,7 @@ dns_resolver: ""
 # Path where Let's Encrypt certificates, account info, and acme-dns credentials will be stored.
 # Relative paths are relative to the directory containing this config file.
 # Default is '.lego' inside the config file directory.
-cert_storage_path: ".lego" # <-- Renamed from lego_storage_path
+cert_storage_path: ".lego"
 
 # Timeout for ACME challenges (e.g., DNS propagation checks). Default: 10m
 # Format: Go duration string (e.g., "5m", "10m30s", "1h")
@@ -167,7 +167,7 @@ http_timeout: "30s"
 
 # Optional section for configuring automatic renewals via the -auto flag.
 # If this section is present and -auto is used, the tool will check
-# certificates defined here and renew them if they expire within 'graceDays'.
+# certificates defined here and renew them if they expire within 'grace_days'.
 #auto_domains:
 #  grace_days: 30 # Renew certs expiring within this many days (default: 30)
 #  certs:

@@ -9,6 +9,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"strings"
 	"sync"
 	"syscall"
@@ -70,7 +71,7 @@ func (app *Application) SetupFlags() {
 	app.flags.printConfigTemplate = flag.Bool("print-config-template", false, "Print a default configuration template to stdout and exit")
 	app.flags.debugMode = flag.Bool("debug", false, "Enable debug logging")
 	app.flags.logLevel = flag.String("log-level", "", "Set logging level (debug|info|warn|error), overrides -debug flag if specified")
-	app.flags.logFormat = flag.String("log-format", "", "Set logging format (go|emoji|color|ascii), overrides -no-color and -no-emoji flags")
+	app.flags.logFormat = flag.String("log-format", "", "Set logging format (go|emoji|color|ascii)")
 	app.flags.showVersion = flag.Bool("version", false, "Show version information and exit")
 
 	flag.Usage = app.printUsage
@@ -105,11 +106,31 @@ func (app *Application) printUsage() {
 	flag.PrintDefaults()
 }
 
+// vcsBuildDate returns the commit date that the Go toolchain embeds when it
+// builds from a git checkout, as YYYY-MM-DD, or "" when the binary carries
+// no VCS information.
+func vcsBuildDate() string {
+	info, ok := debug.ReadBuildInfo()
+	if !ok {
+		return ""
+	}
+	for _, setting := range info.Settings {
+		if setting.Key == "vcs.time" {
+			if t, err := time.Parse(time.RFC3339, setting.Value); err == nil {
+				return t.UTC().Format("2006-01-02")
+			}
+		}
+	}
+	return ""
+}
+
 // HandleVersionFlag handles the version display flag
 func (app *Application) HandleVersionFlag() bool {
 	if app.config.ShowVersion {
 		fmt.Printf("go-acme-dns-manager %s\n", app.config.Version)
-		fmt.Printf("Build date: %s\n", time.Now().Format("2006-01-02"))
+		if buildDate := vcsBuildDate(); buildDate != "" {
+			fmt.Printf("Build date: %s\n", buildDate)
+		}
 		fmt.Printf("Go version: %s\n", runtime.Version())
 		fmt.Printf("OS/Arch: %s/%s\n", runtime.GOOS, runtime.GOARCH)
 		return true
