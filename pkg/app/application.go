@@ -34,11 +34,11 @@ type Config struct {
 
 // Application represents the main application with dependency injection
 type Application struct {
-	config     *Config
-	logger     common.LoggerInterface
-	flags      *Flags
-	cancelFunc context.CancelFunc
-	done       chan struct{}
+	config       *Config
+	logger       common.LoggerInterface
+	flags        *Flags
+	cancelFunc   context.CancelFunc
+	done         chan struct{}
 	shutdownOnce sync.Once
 }
 

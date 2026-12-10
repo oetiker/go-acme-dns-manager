@@ -550,12 +550,12 @@ func TestMain_Subprocess(t *testing.T) {
 	}
 
 	tests := []struct {
-		name        string
-		args        []string
-		expectExit  int
-		expectOut   string
-		expectErr   string
-		timeout     time.Duration
+		name       string
+		args       []string
+		expectExit int
+		expectOut  string
+		expectErr  string
+		timeout    time.Duration
 	}{
 		{
 			name:       "Help Flag",

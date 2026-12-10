@@ -47,7 +47,7 @@ func TestUserWorkflow_BasicCommandLine(t *testing.T) {
 		Username:   "test-user",
 		Password:   "test-pass",
 		FullDomain: "test-uuid.acme-dns.example.com",
-		SubDomain: "test-uuid",
+		SubDomain:  "test-uuid",
 		AllowFrom:  []string{"0.0.0.0/0"},
 	})
 	store.SaveAccounts()
@@ -187,14 +187,14 @@ func TestUserWorkflow_BasicAutoMode(t *testing.T) {
 		Username:   "test-user",
 		Password:   "test-pass",
 		FullDomain: "test-uuid.acme-dns.example.com",
-		SubDomain: "test-uuid",
+		SubDomain:  "test-uuid",
 		AllowFrom:  []string{"0.0.0.0/0"},
 	})
 	store.SetAccount("www.example.com", manager.AcmeDnsAccount{
 		Username:   "test-user-www",
 		Password:   "test-pass-www",
 		FullDomain: "test-uuid-www.acme-dns.example.com",
-		SubDomain: "test-uuid-www",
+		SubDomain:  "test-uuid-www",
 		AllowFrom:  []string{"0.0.0.0/0"},
 	})
 	store.SaveAccounts()

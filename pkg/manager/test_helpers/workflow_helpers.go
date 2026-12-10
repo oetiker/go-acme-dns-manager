@@ -48,11 +48,11 @@ func CreateTestCertificate(t *testing.T, path string, domains []string, daysVali
 		Subject: pkix.Name{
 			Organization: []string{"Test Org"},
 		},
-		NotBefore:    time.Now(),
-		NotAfter:     time.Now().Add(time.Duration(daysValid) * 24 * time.Hour),
-		DNSNames:     domains,
-		KeyUsage:     x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature,
-		ExtKeyUsage:  []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
+		NotBefore:   time.Now(),
+		NotAfter:    time.Now().Add(time.Duration(daysValid) * 24 * time.Hour),
+		DNSNames:    domains,
+		KeyUsage:    x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature,
+		ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
 	}
 
 	certDER, err := x509.CreateCertificate(rand.Reader, &template, &template, &priv.PublicKey, priv)
@@ -100,10 +100,10 @@ func CreateTestCertificate(t *testing.T, path string, domains []string, daysVali
 func CreateTestCertificateMetadata(t *testing.T, path string, domains []string) {
 	// Create a simple metadata structure similar to what Lego creates
 	metadata := map[string]interface{}{
-		"domain": domains[0], // Primary domain
-		"domains": domains,
-		"certificate": strings.TrimSuffix(path, ".json") + ".crt",
-		"key": strings.TrimSuffix(path, ".json") + ".key",
+		"domain":             domains[0], // Primary domain
+		"domains":            domains,
+		"certificate":        strings.TrimSuffix(path, ".json") + ".crt",
+		"key":                strings.TrimSuffix(path, ".json") + ".key",
 		"issuer_certificate": "",
 	}
 

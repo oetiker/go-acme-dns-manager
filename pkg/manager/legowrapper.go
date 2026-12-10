@@ -267,7 +267,6 @@ func DisplayDNSInstructions(setupInfo []DNSSetupInfo) {
 	DefaultLogger.Warn("")
 }
 
-
 // RunLego performs the certificate obtain or renew operation.
 // Accepts config, account store, action, the certificate name, the domains list, and optional key type.
 // Exported function
@@ -292,7 +291,6 @@ func RunLego(ctx context.Context, cfg *Config, store *accountStore, action strin
 	}
 
 	DefaultLogger.Info("Initializing Lego client...")
-
 
 	user, userErr := createOrLoadUser(cfg)
 	if userErr != nil {
