@@ -15,5 +15,5 @@ repos:
     - id: gitleaks-docker
       name: Detect hardcoded secrets
       description: Detect hardcoded secrets using Gitleaks
-      entry: podman run -v .:/path ghcr.io/gitleaks/gitleaks:latest protect --source=/path --staged --verbose --redact
+      entry: docker run -v .:/path ghcr.io/gitleaks/gitleaks:latest protect --source=/path --staged --verbose --redact
       language: system
