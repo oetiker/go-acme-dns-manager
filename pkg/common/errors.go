@@ -30,12 +30,12 @@ const (
 // ApplicationError is our custom error type that provides structured error information
 type ApplicationError struct {
 	Type        ErrorType
-	Operation   string // What operation was being performed
-	Resource    string // What resource was involved (e.g., file path, domain name)
-	Message     string // Human-readable error message
-	Underlying  error  // The original error that caused this
+	Operation   string                 // What operation was being performed
+	Resource    string                 // What resource was involved (e.g., file path, domain name)
+	Message     string                 // Human-readable error message
+	Underlying  error                  // The original error that caused this
 	Context     map[string]interface{} // Additional context for debugging
-	Suggestions []string // Helpful suggestions for resolving the error
+	Suggestions []string               // Helpful suggestions for resolving the error
 }
 
 // Error implements the error interface

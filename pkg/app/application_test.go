@@ -282,10 +282,10 @@ func TestApplication_SetupLogger(t *testing.T) {
 // TestApplication_HandleConfigTemplate tests config template generation
 func TestApplication_HandleConfigTemplate(t *testing.T) {
 	tests := []struct {
-		name                    string
-		printConfigTemplate     bool
-		expectOutput           bool
-		expectEarlyReturn      bool
+		name                string
+		printConfigTemplate bool
+		expectOutput        bool
+		expectEarlyReturn   bool
 	}{
 		{
 			name:                "Template flag not set",

@@ -16,12 +16,12 @@ func TestRunLego_ValidationErrors(t *testing.T) {
 	// Setup test environment
 	tmpDir := t.TempDir()
 	cfg := &Config{
-		Email:              "test@valid-domain.org", // Use a valid domain to avoid ACME server rejections
-		AcmeServer:         "https://acme-staging-v02.api.letsencrypt.org/directory",
-		CertStoragePath:    tmpDir,
-		AcmeDnsServer:     "https://acme-dns.example.com",
-		ChallengeTimeout:  10 * time.Minute,
-		HTTPTimeout:       30 * time.Second,
+		Email:            "test@valid-domain.org", // Use a valid domain to avoid ACME server rejections
+		AcmeServer:       "https://acme-staging-v02.api.letsencrypt.org/directory",
+		CertStoragePath:  tmpDir,
+		AcmeDnsServer:    "https://acme-dns.example.com",
+		ChallengeTimeout: 10 * time.Minute,
+		HTTPTimeout:      30 * time.Second,
 	}
 
 	store, err := NewAccountStore(filepath.Join(tmpDir, "accounts.json"))
@@ -141,12 +141,12 @@ func TestRunLego_DNSResolverFormatting(t *testing.T) {
 func TestRunLego_RenewalWithoutCertificate(t *testing.T) {
 	tmpDir := t.TempDir()
 	cfg := &Config{
-		Email:              "test@valid-domain.org",
-		AcmeServer:         "https://acme-staging-v02.api.letsencrypt.org/directory",
-		CertStoragePath:    tmpDir,
-		AcmeDnsServer:     "https://acme-dns.example.com",
-		ChallengeTimeout:  10 * time.Minute,
-		HTTPTimeout:       30 * time.Second,
+		Email:            "test@valid-domain.org",
+		AcmeServer:       "https://acme-staging-v02.api.letsencrypt.org/directory",
+		CertStoragePath:  tmpDir,
+		AcmeDnsServer:    "https://acme-dns.example.com",
+		ChallengeTimeout: 10 * time.Minute,
+		HTTPTimeout:      30 * time.Second,
 	}
 
 	store, err := NewAccountStore(filepath.Join(tmpDir, "accounts.json"))
@@ -257,13 +257,13 @@ func findInString(s, substr string) bool {
 func TestRunLego_DNSVerificationFailure(t *testing.T) {
 	tmpDir := t.TempDir()
 	cfg := &Config{
-		Email:              "test@valid-domain.org",
-		AcmeServer:         "https://acme-staging-v02.api.letsencrypt.org/directory",
-		CertStoragePath:    tmpDir,
-		AcmeDnsServer:     "https://acme-dns.example.com",
-		ChallengeTimeout:  10 * time.Minute,
-		HTTPTimeout:       30 * time.Second,
-		DnsResolver:       "non.existent.resolver:53", // This will cause DNS verification to fail
+		Email:            "test@valid-domain.org",
+		AcmeServer:       "https://acme-staging-v02.api.letsencrypt.org/directory",
+		CertStoragePath:  tmpDir,
+		AcmeDnsServer:    "https://acme-dns.example.com",
+		ChallengeTimeout: 10 * time.Minute,
+		HTTPTimeout:      30 * time.Second,
+		DnsResolver:      "non.existent.resolver:53", // This will cause DNS verification to fail
 	}
 
 	store, err := NewAccountStore(filepath.Join(tmpDir, "accounts.json"))
@@ -290,7 +290,7 @@ func TestRunLego_DNSVerificationFailure(t *testing.T) {
 
 	// Should fail with DNS verification error, not ACME error
 	if !containsString(err.Error(), "DNS verification failed") &&
-	   !containsString(err.Error(), "DNS setup required") {
+		!containsString(err.Error(), "DNS setup required") {
 		t.Errorf("Expected DNS verification error, got: %s", err.Error())
 	}
 
@@ -305,12 +305,12 @@ func TestRunLego_DNSVerificationFailure(t *testing.T) {
 func TestRunLego_NoAccountFound(t *testing.T) {
 	tmpDir := t.TempDir()
 	cfg := &Config{
-		Email:              "test@valid-domain.org",
-		AcmeServer:         "https://acme-staging-v02.api.letsencrypt.org/directory",
-		CertStoragePath:    tmpDir,
-		AcmeDnsServer:     "https://acme-dns.example.com",
-		ChallengeTimeout:  10 * time.Minute,
-		HTTPTimeout:       30 * time.Second,
+		Email:            "test@valid-domain.org",
+		AcmeServer:       "https://acme-staging-v02.api.letsencrypt.org/directory",
+		CertStoragePath:  tmpDir,
+		AcmeDnsServer:    "https://acme-dns.example.com",
+		ChallengeTimeout: 10 * time.Minute,
+		HTTPTimeout:      30 * time.Second,
 	}
 
 	store, err := NewAccountStore(filepath.Join(tmpDir, "accounts.json"))
@@ -331,8 +331,8 @@ func TestRunLego_NoAccountFound(t *testing.T) {
 	// Should now fail with registration error (can't connect to acme-dns server)
 	// OR DNS setup required error (if registration somehow succeeded)
 	if !containsString(err.Error(), "failed to register ACME-DNS account") &&
-	   !containsString(err.Error(), "DNS setup required") &&
-	   !containsString(err.Error(), "DNS verification failed") {
+		!containsString(err.Error(), "DNS setup required") &&
+		!containsString(err.Error(), "DNS verification failed") {
 		t.Errorf("Expected registration or DNS verification error, got: %s", err.Error())
 	}
 
@@ -346,13 +346,13 @@ func TestRunLego_NoAccountFound(t *testing.T) {
 func TestRunLego_WildcardAccountFallback(t *testing.T) {
 	tmpDir := t.TempDir()
 	cfg := &Config{
-		Email:              "test@valid-domain.org",
-		AcmeServer:         "https://acme-staging-v02.api.letsencrypt.org/directory",
-		CertStoragePath:    tmpDir,
-		AcmeDnsServer:     "https://acme-dns.example.com",
-		ChallengeTimeout:  10 * time.Minute,
-		HTTPTimeout:       30 * time.Second,
-		DnsResolver:       "non.existent.resolver:53", // This will cause DNS verification to fail
+		Email:            "test@valid-domain.org",
+		AcmeServer:       "https://acme-staging-v02.api.letsencrypt.org/directory",
+		CertStoragePath:  tmpDir,
+		AcmeDnsServer:    "https://acme-dns.example.com",
+		ChallengeTimeout: 10 * time.Minute,
+		HTTPTimeout:      30 * time.Second,
+		DnsResolver:      "non.existent.resolver:53", // This will cause DNS verification to fail
 	}
 
 	store, err := NewAccountStore(filepath.Join(tmpDir, "accounts.json"))
@@ -379,7 +379,7 @@ func TestRunLego_WildcardAccountFallback(t *testing.T) {
 
 	// Should fail with DNS verification error (meaning it found the wildcard account)
 	if !containsString(err.Error(), "DNS verification failed") &&
-	   !containsString(err.Error(), "DNS setup required") {
+		!containsString(err.Error(), "DNS setup required") {
 		t.Errorf("Expected DNS verification error (indicating account was found), got: %s", err.Error())
 	}
 

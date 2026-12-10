@@ -238,31 +238,31 @@ func TestCompareCertificateDomainsIntegration(t *testing.T) {
 
 	// Test various domain comparison scenarios
 	testCases := []struct {
-		name            string
+		name             string
 		requestedDomains []string
 		expectedMissing  []string
 		expectedExtra    []string
 	}{
 		{
-			name:            "Exact match",
+			name:             "Exact match",
 			requestedDomains: []string{"example.com", "www.example.com", "api.example.com"},
 			expectedMissing:  []string{},
 			expectedExtra:    []string{},
 		},
 		{
-			name:            "Missing domain",
+			name:             "Missing domain",
 			requestedDomains: []string{"example.com", "www.example.com", "api.example.com", "new.example.com"},
 			expectedMissing:  []string{"new.example.com"},
 			expectedExtra:    []string{},
 		},
 		{
-			name:            "Extra domain in cert",
+			name:             "Extra domain in cert",
 			requestedDomains: []string{"example.com", "www.example.com"},
 			expectedMissing:  []string{},
 			expectedExtra:    []string{"api.example.com"},
 		},
 		{
-			name:            "Both missing and extra",
+			name:             "Both missing and extra",
 			requestedDomains: []string{"example.com", "new.example.com", "another.example.com"},
 			expectedMissing:  []string{"new.example.com", "another.example.com"},
 			expectedExtra:    []string{"www.example.com", "api.example.com"},

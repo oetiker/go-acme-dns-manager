@@ -127,8 +127,8 @@ auto_domains:
 
 	// Set environment to ensure we don't actually hit real ACME servers
 	cmd.Env = append(os.Environ(),
-		"LEGO_DISABLE_CNAME_SUPPORT=true",  // Disable CNAME checks
-		"TEST_MODE=true",                   // If the app respects this
+		"LEGO_DISABLE_CNAME_SUPPORT=true", // Disable CNAME checks
+		"TEST_MODE=true",                  // If the app respects this
 	)
 
 	output, err := cmd.CombinedOutput()
@@ -166,7 +166,7 @@ auto_domains:
 
 	// Also check if it says the certificate is valid and no renewal needed
 	if strings.Contains(outputStr, "Certificate for test.example.com is valid") &&
-	   strings.Contains(outputStr, "no renewal needed") {
+		strings.Contains(outputStr, "no renewal needed") {
 		renewalTriggered = false
 		reasonFound = "Certificate reported as valid with no renewal needed"
 	}

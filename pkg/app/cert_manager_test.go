@@ -72,15 +72,33 @@ type mockLogger struct {
 	errorMessages []string
 }
 
-func (m *mockLogger) Debug(msg string, args ...interface{})             { m.debugMessages = append(m.debugMessages, fmt.Sprintf(msg, args...)) }
-func (m *mockLogger) Info(msg string, args ...interface{})              { m.infoMessages = append(m.infoMessages, fmt.Sprintf(msg, args...)) }
-func (m *mockLogger) Warn(msg string, args ...interface{})              { m.warnMessages = append(m.warnMessages, fmt.Sprintf(msg, args...)) }
-func (m *mockLogger) Error(msg string, args ...interface{})             { m.errorMessages = append(m.errorMessages, fmt.Sprintf(msg, args...)) }
-func (m *mockLogger) Debugf(format string, args ...interface{})         { m.debugMessages = append(m.debugMessages, fmt.Sprintf(format, args...)) }
-func (m *mockLogger) Infof(format string, args ...interface{})          { m.infoMessages = append(m.infoMessages, fmt.Sprintf(format, args...)) }
-func (m *mockLogger) Warnf(format string, args ...interface{})          { m.warnMessages = append(m.warnMessages, fmt.Sprintf(format, args...)) }
-func (m *mockLogger) Errorf(format string, args ...interface{})         { m.errorMessages = append(m.errorMessages, fmt.Sprintf(format, args...)) }
-func (m *mockLogger) Importantf(format string, args ...interface{})     { m.infoMessages = append(m.infoMessages, fmt.Sprintf(format, args...)) }
+func (m *mockLogger) Debug(msg string, args ...interface{}) {
+	m.debugMessages = append(m.debugMessages, fmt.Sprintf(msg, args...))
+}
+func (m *mockLogger) Info(msg string, args ...interface{}) {
+	m.infoMessages = append(m.infoMessages, fmt.Sprintf(msg, args...))
+}
+func (m *mockLogger) Warn(msg string, args ...interface{}) {
+	m.warnMessages = append(m.warnMessages, fmt.Sprintf(msg, args...))
+}
+func (m *mockLogger) Error(msg string, args ...interface{}) {
+	m.errorMessages = append(m.errorMessages, fmt.Sprintf(msg, args...))
+}
+func (m *mockLogger) Debugf(format string, args ...interface{}) {
+	m.debugMessages = append(m.debugMessages, fmt.Sprintf(format, args...))
+}
+func (m *mockLogger) Infof(format string, args ...interface{}) {
+	m.infoMessages = append(m.infoMessages, fmt.Sprintf(format, args...))
+}
+func (m *mockLogger) Warnf(format string, args ...interface{}) {
+	m.warnMessages = append(m.warnMessages, fmt.Sprintf(format, args...))
+}
+func (m *mockLogger) Errorf(format string, args ...interface{}) {
+	m.errorMessages = append(m.errorMessages, fmt.Sprintf(format, args...))
+}
+func (m *mockLogger) Importantf(format string, args ...interface{}) {
+	m.infoMessages = append(m.infoMessages, fmt.Sprintf(format, args...))
+}
 
 // Helper function to create a test config
 func createTestConfig(tmpDir string) *manager.Config {

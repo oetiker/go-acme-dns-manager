@@ -18,12 +18,12 @@ import (
 // This test verifies the fix for the issue where renewal didn't check ACME-DNS for new domains
 func TestRenewalWithDomainChanges(t *testing.T) {
 	tests := []struct {
-		name              string
-		existingDomains   []string
-		requestedDomains  []string
-		expectObtain      bool // true if should use Obtain(), false if should use Renew()
-		expectDNSCheck    bool // true if should check ACME-DNS
-		expectedLogMsg    string
+		name             string
+		existingDomains  []string
+		requestedDomains []string
+		expectObtain     bool // true if should use Obtain(), false if should use Renew()
+		expectDNSCheck   bool // true if should check ACME-DNS
+		expectedLogMsg   string
 	}{
 		{
 			name:             "Adding new domain triggers Obtain",
@@ -108,11 +108,11 @@ func TestRenewalWithDomainChanges(t *testing.T) {
 				baseDomain := GetBaseDomain(domain)
 				if _, exists := mockAccounts[baseDomain]; !exists {
 					mockAccounts[baseDomain] = AcmeDnsAccount{
-						Username: "test-user-" + baseDomain,
-						Password: "test-pass",
+						Username:   "test-user-" + baseDomain,
+						Password:   "test-pass",
 						FullDomain: "_acme-challenge." + baseDomain + ".auth.example.com",
-						SubDomain: "test-subdomain",
-						AllowFrom: []string{},
+						SubDomain:  "test-subdomain",
+						AllowFrom:  []string{},
 					}
 				}
 			}
