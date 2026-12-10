@@ -10,6 +10,28 @@ pull request adds its entry as a file in `CHANGES.d/new/`,
 `CHANGES.d/changed/` or `CHANGES.d/fixed/`. The release pull request moves
 the entries into this file.
 
+## 0.10.0 - 2026-12-10
+
+### New
+
+- Packages for Debian and Ubuntu (`.deb`) and for Fedora, RHEL, Rocky and Alma (`.rpm`), for amd64 and arm64, from the package registry at gitea.oetiker.ch. The README has the install commands.
+- A Homebrew formula: `brew tap oetiker/go-acme-dns-manager https://github.com/oetiker/go-acme-dns-manager`, then `brew install go-acme-dns-manager`. `mise use -g github:oetiker/go-acme-dns-manager` works too.
+- A manual page, `man go-acme-dns-manager`, shipped in the packages and the archives.
+
+### Changed
+
+- Release archives are named after the target, for example `go-acme-dns-manager-<version>-x86_64-unknown-linux-musl.tar.gz` instead of `go-acme-dns-manager-<version>-linux-amd64.tar.gz`, and macOS archives are `.tar.gz` instead of `.zip`. Each archive unpacks into a folder `go-acme-dns-manager/` with the binary, the man page, `README.md` and `LICENSE`. Scripts that download by the old names need the new ones.
+- `go-acme-dns-manager -version` on a binary built with `go install` shows the release number instead of `local-version`.
+- Release binaries and packages are built with Go 1.27.5, and all libraries the program uses are at their newest versions. Building the program from source now needs Go 1.27.4 or newer.
+- The ACME library lego is now at version 5.9.0. Existing ACME accounts and certificates in the storage directory keep working unchanged, and the files stay in the format older releases can read. With `dns_resolver` set, that resolver now serves every DNS lookup lego makes during the run.
+
+### Fixed
+
+- Domain names in the `auto_domains` section of `config.yaml` with leading or trailing blanks are trimmed, and the log shows a warning for each one. An empty or invalid domain name there now stops the run with `config error: empty domain in certificate ...` or `config error: invalid domain name ...`. The debug log lists the domains of each certificate.
+- The ACME library lego is now at 4.35.2, and the libraries go-jose, golang.org/x/crypto and golang.org/x/net carry their latest security fixes. This closes the 19 security alerts GitHub reported for the program. Building the program from source now needs Go 1.25 or newer.
+- Ctrl+C or SIGTERM now also stops a certificate request or renewal that is waiting for Let's Encrypt or for DNS propagation; before, the program waited until that step ended.
+- `-version` showed today's date as "Build date"; it now shows the date of the source commit, or no build date when the binary carries none. The help for `-log-format` no longer mentions the nonexistent `-no-color` and `-no-emoji` flags, and the `-print-config-template` output no longer mentions old option names and says `grace_days` instead of `graceDays`.
+
 ## 0.9.2 - 2025-11-20
 ### Fixed
 - Security fix bumps golang.org/x/crypto from 0.40.0 to 0.45.0.

@@ -1,1 +1,0 @@
-- Ctrl+C or SIGTERM now also stops a certificate request or renewal that is waiting for Let's Encrypt or for DNS propagation; before, the program waited until that step ended.

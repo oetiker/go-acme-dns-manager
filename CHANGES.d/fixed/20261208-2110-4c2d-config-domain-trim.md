@@ -1,1 +1,0 @@
-- Domain names in the `auto_domains` section of `config.yaml` with leading or trailing blanks are trimmed, and the log shows a warning for each one. An empty or invalid domain name there now stops the run with `config error: empty domain in certificate ...` or `config error: invalid domain name ...`. The debug log lists the domains of each certificate.
