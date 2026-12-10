@@ -3,6 +3,7 @@
 package test_integration
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
@@ -135,7 +136,7 @@ cert_storage_path: "` + tempDir + `"
 	correctDomains := false
 
 	// Wrap MockLegoRun to track calls
-	wrappedMockLegoRun := func(cfg *manager.Config, store interface{}, action string, certName string, domains []string, keyType string) error {
+	wrappedMockLegoRun := func(ctx context.Context, cfg *manager.Config, store interface{}, action string, certName string, domains []string, keyType string) error {
 		t.Logf("MockLegoRun called with action=%s, domains=%v", action, domains)
 		if action == "renew" {
 			renewalCalled = true
@@ -144,11 +145,11 @@ cert_storage_path: "` + tempDir + `"
 				correctDomains = true
 			}
 		}
-		return test_helpers.MockLegoRun(cfg, store, action, certName, domains, keyType)
+		return test_helpers.MockLegoRun(ctx, cfg, store, action, certName, domains, keyType)
 	}
 
 	// Run renewal
-	err = wrappedMockLegoRun(cfg, store, "renew", certName, requestedDomains, "ec256")
+	err = wrappedMockLegoRun(context.Background(), cfg, store, "renew", certName, requestedDomains, "ec256")
 	if err != nil {
 		t.Logf("Note: MockLegoRun failed (this might be expected): %v", err)
 	}

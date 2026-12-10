@@ -61,7 +61,7 @@ auto_domains:
 	}
 
 	// Create mock certificate with only example.com
-	err := test_helpers.MockLegoRun(cfg, nil, "init", "test.example.com", []string{"example.com"}, "rsa2048")
+	err := test_helpers.MockLegoRun(context.Background(), cfg, nil, "init", "test.example.com", []string{"example.com"}, "rsa2048")
 	if err != nil {
 		t.Fatalf("Failed to create initial certificate: %v", err)
 	}
@@ -125,7 +125,7 @@ auto_domains:
 	}
 
 	// Simulate renewal with the mock (store is not needed for mock)
-	err = test_helpers.MockLegoRun(cfg, nil, "renew", "test.example.com", requestedDomains, "rsa2048")
+	err = test_helpers.MockLegoRun(context.Background(), cfg, nil, "renew", "test.example.com", requestedDomains, "rsa2048")
 	if err != nil {
 		// Note: In real scenario, this might fail with ErrDNSSetupNeeded if ACME-DNS not configured
 		t.Logf("Renewal attempt result: %v", err)
@@ -157,7 +157,7 @@ func TestRenewalDomainChangeWithApp(t *testing.T) {
 		CertStoragePath: tempDir,
 	}
 
-	err := test_helpers.MockLegoRun(cfg, nil, "init", "web.example.com", []string{"example.com"}, "rsa2048")
+	err := test_helpers.MockLegoRun(context.Background(), cfg, nil, "init", "web.example.com", []string{"example.com"}, "rsa2048")
 	if err != nil {
 		t.Fatalf("Failed to create initial certificate: %v", err)
 	}

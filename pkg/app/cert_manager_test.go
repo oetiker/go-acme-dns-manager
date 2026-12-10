@@ -20,7 +20,7 @@ import (
 )
 
 // mockLegoRunner is a mock implementation that doesn't make real ACME calls
-func mockLegoRunner(cfg *manager.Config, store interface{}, action string, certName string, domains []string, keyType string) error {
+func mockLegoRunner(_ context.Context, cfg *manager.Config, store interface{}, action string, certName string, domains []string, keyType string) error {
 	// Create certificate directories
 	certsDir := filepath.Join(cfg.CertStoragePath, "certificates")
 	if err := os.MkdirAll(certsDir, 0755); err != nil {

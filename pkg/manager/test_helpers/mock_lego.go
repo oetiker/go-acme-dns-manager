@@ -3,6 +3,7 @@
 package test_helpers
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
@@ -25,7 +26,7 @@ const (
 
 // MockLegoRun is a mock implementation of RunLego
 // It simulates the creation of certificates but creates real X.509 certificates with all requested domains
-func MockLegoRun(cfg *manager.Config, store interface{}, action string, certName string, domains []string, keyType string) error {
+func MockLegoRun(_ context.Context, cfg *manager.Config, store interface{}, action string, certName string, domains []string, keyType string) error {
 	// Create certificate directories
 	certsDir := filepath.Join(cfg.CertStoragePath, "certificates")
 	if err := os.MkdirAll(certsDir, DirPermissions); err != nil {

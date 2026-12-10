@@ -29,12 +29,12 @@ var ErrDNSSetupNeeded = errors.New("DNS configuration needed")
 // RunLegoWithStore is a wrapper function that accepts interface{} for the store parameter
 // and performs the type assertion internally. This allows external packages to call RunLego
 // without needing to import the unexported accountStore type.
-func RunLegoWithStore(cfg *Config, store interface{}, action string, certName string, domainsToProcess []string, keyType string) error {
+func RunLegoWithStore(ctx context.Context, cfg *Config, store interface{}, action string, certName string, domainsToProcess []string, keyType string) error {
 	accountStore, ok := store.(*accountStore)
 	if !ok {
 		return fmt.Errorf("invalid store type: expected *accountStore, got %T", store)
 	}
-	return RunLego(cfg, accountStore, action, certName, domainsToProcess, keyType)
+	return RunLego(ctx, cfg, accountStore, action, certName, domainsToProcess, keyType)
 }
 
 // PreCheckAcmeDNSWithStore is a wrapper function that accepts interface{} for the store parameter
@@ -271,7 +271,7 @@ func DisplayDNSInstructions(setupInfo []DNSSetupInfo) {
 // RunLego performs the certificate obtain or renew operation.
 // Accepts config, account store, action, the certificate name, the domains list, and optional key type.
 // Exported function
-func RunLego(cfg *Config, store *accountStore, action string, certName string, domainsToProcess []string, keyType string) error {
+func RunLego(ctx context.Context, cfg *Config, store *accountStore, action string, certName string, domainsToProcess []string, keyType string) error {
 	// Validate domainsToProcess ische not empty (should be caught by main, but good practice)
 	if len(domainsToProcess) == 0 {
 		return fmt.Errorf("RunLego called with empty domains list")
@@ -293,9 +293,6 @@ func RunLego(cfg *Config, store *accountStore, action string, certName string, d
 
 	DefaultLogger.Info("Initializing Lego client...")
 
-	// lego v5 takes a context on every network call. RunLego has none to
-	// pass on yet, so the lego calls run under a background context.
-	ctx := context.Background()
 
 	user, userErr := createOrLoadUser(cfg)
 	if userErr != nil {

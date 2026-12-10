@@ -1,6 +1,7 @@
 package manager
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"strings"
@@ -50,7 +51,7 @@ func TestRunLego_ValidationErrors(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			err := RunLego(cfg, store, tt.action, tt.certName, tt.domains, tt.keyType)
+			err := RunLego(context.Background(), cfg, store, tt.action, tt.certName, tt.domains, tt.keyType)
 
 			if tt.wantErr {
 				if err == nil {
@@ -155,7 +156,7 @@ func TestRunLego_RenewalWithoutCertificate(t *testing.T) {
 
 	// Try to renew a non-existent certificate
 	// With the fix, renewal now checks ACME-DNS first (like init does), so it will fail on DNS check
-	err = RunLego(cfg, store, "renew", "nonexistent-cert", []string{"example.org"}, "rsa2048")
+	err = RunLego(context.Background(), cfg, store, "renew", "nonexistent-cert", []string{"example.org"}, "rsa2048")
 
 	if err == nil {
 		t.Error("Expected error for renewing non-existent certificate")
@@ -281,7 +282,7 @@ func TestRunLego_DNSVerificationFailure(t *testing.T) {
 
 	// Test that RunLego fails early due to DNS verification failure
 	// This should fail before any ACME operations with a clear DNS setup message
-	err = RunLego(cfg, store, "init", "test-cert", []string{"example.org"}, "rsa2048")
+	err = RunLego(context.Background(), cfg, store, "init", "test-cert", []string{"example.org"}, "rsa2048")
 
 	if err == nil {
 		t.Fatal("Expected error due to DNS verification failure")
@@ -321,7 +322,7 @@ func TestRunLego_NoAccountFound(t *testing.T) {
 
 	// Test that RunLego now tries to auto-register but fails due to network
 	// (can't actually connect to https://acme-dns.example.com)
-	err = RunLego(cfg, store, "init", "test-cert", []string{"example.org"}, "rsa2048")
+	err = RunLego(context.Background(), cfg, store, "init", "test-cert", []string{"example.org"}, "rsa2048")
 
 	if err == nil {
 		t.Fatal("Expected error due to ACME DNS registration or DNS verification failure")
@@ -370,7 +371,7 @@ func TestRunLego_WildcardAccountFallback(t *testing.T) {
 
 	// Test that RunLego finds the wildcard account for base domain
 	// This should fail at DNS verification (not account lookup)
-	err = RunLego(cfg, store, "init", "test-cert", []string{"example.org"}, "rsa2048")
+	err = RunLego(context.Background(), cfg, store, "init", "test-cert", []string{"example.org"}, "rsa2048")
 
 	if err == nil {
 		t.Fatal("Expected error due to DNS verification failure")
