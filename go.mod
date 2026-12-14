@@ -6,7 +6,7 @@ toolchain go1.27.5
 
 require (
 	github.com/go-acme/lego/v5 v5.9.0
-	github.com/kaptinlin/jsonschema v0.9.12
+	github.com/kaptinlin/jsonschema v0.9.14
 	gopkg.in/yaml.v3 v3.0.1
 )
 
